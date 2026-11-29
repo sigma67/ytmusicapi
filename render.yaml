@@ -4,7 +4,7 @@ services:
     env: python
     plan: free
     autoDeploy: true
-    buildCommand: pip install --upgrade pip && pip install .
+    buildCommand: pip install --upgrade pip && pip install . && pip install -U "yt-dlp[default]" deno
     startCommand: gunicorn -w 2 -k gthread -t 180 -b 0.0.0.0:$PORT app:app
     envVars:
       - key: PYTHON_VERSION
