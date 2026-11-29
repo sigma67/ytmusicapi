@@ -87,3 +87,6 @@ dev = [
     "pytest-xdist>=3.6",
     "sphinx-autodoc-typehints>=1.23.0",
 ]
+
+[tool.setuptools.packages.find]
+include = ["ytmusicapi*"]
