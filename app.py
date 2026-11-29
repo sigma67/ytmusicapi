@@ -165,6 +165,8 @@ def resolve_audio_url(video_id: str):
                 "format": "bestaudio[acodec!=none][vcodec=none]/bestaudio[ext=m4a][acodec!=none][vcodec=none]/bestaudio[acodec!=none][vcodec=none]/bestaudio/best",
                 "extractor_args": {"youtube": {"player_client": [client]}},
             }
+            if os.path.exists("/etc/secrets/cookies.txt"):
+                options["cookiefile"] = "/etc/secrets/cookies.txt"
             with YoutubeDL(options) as ydl:
                 info = ydl.extract_info(f"https://music.youtube.com/watch?v={video_id}", download=False)
                 if not info:
