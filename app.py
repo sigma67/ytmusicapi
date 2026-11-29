@@ -152,7 +152,7 @@ def resolve_audio_url(video_id: str):
     if not VIDEO_ID_RE.match(video_id):
         return None
 
-    for client in ("android", "ios", "web", "tv"):
+    for client in ("tv_embedded", "mweb", "web", "android", "ios"):
         try:
             options = {
                 "noplaylist": True,
@@ -162,7 +162,7 @@ def resolve_audio_url(video_id: str):
                 "retries": 3,
                 "fragment_retries": 3,
                 "extractor_retries": 3,
-                "format": "bestaudio[acodec!=none][vcodec=none]/bestaudio[ext=m4a][acodec!=none][vcodec=none]/bestaudio[acodec!=none][vcodec=none]/bestaudio/best",
+                "format": "bestaudio/best",
                 "extractor_args": {"youtube": {"player_client": [client]}},
             }
             if os.path.exists("/etc/secrets/cookies.txt"):
