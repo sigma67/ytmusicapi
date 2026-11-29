@@ -1,0 +1,10 @@
+Use this public preview URL:
+https://YOUR-RENDER-URL.onrender.com
+
+Please open the app and review:
+1) Search speed and pagination (20 per page)
+2) REF numbering continuity across pages
+3) Playback behavior (audio output, progress bar, accurate stop time)
+4) Any UI/UX bugs
+
+If something fails, list exact repro steps and the browser console/network errors.
