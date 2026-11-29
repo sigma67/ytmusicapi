@@ -14,6 +14,12 @@ from ytmusicapi import YTMusic
 
 app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
 yt = YTMusic()
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
 
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
