@@ -17,3 +17,6 @@ dist
 .venv
 *.log
 *.xml
+.audio-cache/
+test_*.mp4
+test_*.mp3

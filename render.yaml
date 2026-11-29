@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ytmusicapi-player
+    env: python
+    plan: free
+    autoDeploy: true
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: gunicorn -w 2 -k gthread -t 180 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: FLASK_DEBUG
+        value: "0"

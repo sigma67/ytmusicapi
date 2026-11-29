@@ -6,7 +6,13 @@ authors = [{ name = "sigma67", email = "ytmusicapi@gmail.com" }]
 license-files = ["LICENSE"]
 license = "MIT"
 classifiers = ["Programming Language :: Python :: 3"]
-dependencies = ["requests >= 2.22"]
+dependencies = [
+  "requests >= 2.22",
+  "flask >= 3.0",
+  "yt-dlp >= 2026.1",
+  "imageio-ffmpeg >= 0.6",
+  "gunicorn >= 22.0",
+]
 dynamic = ["version", "readme"]
 
 [project.scripts]

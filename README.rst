@@ -112,3 +112,27 @@ Contributing
 
 Pull requests are welcome. There are still some features that are not yet implemented.
 Please, refer to `CONTRIBUTING.rst <https://github.com/sigma67/ytmusicapi/blob/main/CONTRIBUTING.rst>`_ for guidance.
+
+Deploying The Local Player (Always-On URL)
+------------------------------------------
+
+If you want the Flask player UI to stay available when your laptop is offline,
+deploy this repository to a cloud host (for example Render).
+
+This repository includes ready-to-use deployment files:
+
+* ``render.yaml``
+* ``Procfile``
+
+Quick Render steps:
+
+1. Push your branch to GitHub.
+2. In Render, create a new **Blueprint** from this repository.
+3. Render reads ``render.yaml`` and creates the web service automatically.
+4. After deploy finishes, open the generated ``https://...onrender.com`` URL.
+5. Share that URL with Gemini (or anyone else) for preview.
+
+Notes:
+
+* The app is configured for production host/port via environment variables.
+* In production, ``FLASK_DEBUG`` should stay ``0``.

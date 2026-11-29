@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INDEX // 09 — YouTube Music Archival Terminal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='index09.css') }}">
+</head>
+<body>
+  <header class="top mono">
+    <div class="left">
+      <b>INDEX // 09</b><span style="color:var(--muted)">|</span><span id="status-badge" style="color:var(--sec)">[IDLE]</span><span id="track-readout">NO RECORD LOADED</span><span id="header-time" class="optional">00:00 / 00:00</span>
+    </div>
+    <div class="actions">
+      <button id="stealth-play" class="btn">[PLAY]</button>
+      <button id="stealth-next" class="btn">[NEXT]</button>
+      <button id="audio-only" class="btn optional">[AUDIO-ONLY]</button>
+      <button id="hide" class="btn">[ESC // HIDE]</button>
+    </div>
+  </header>
+
+  <section class="filter mono">
+    <div class="tabs">
+      <button class="source-tab btn active" data-source="all">[ALL AUDIO]</button>
+      <button class="source-tab btn" data-source="songs">[SONGS]</button>
+      <button class="source-tab btn" data-source="videos">[VIDEOS]</button>
+    </div>
+    <div class="search">
+      <input id="search-input" type="search" placeholder="SEARCH YOUTUBE MUSIC (ARTIST, TRACK, ALBUM)...">
+      <button id="search-button" class="btn">[SCOOP]</button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div class="columns mono">
+      <div>REF</div><div>TITLE // RECORD</div><div>CREATOR // SOURCE</div><div>AUDIO FORMAT</div><div style="text-align:right">TIME</div>
+    </div>
+    <div id="catalog" class="catalog"></div>
+    <div id="pagination" class="pagination mono"></div>
+  </main>
+
+  <footer class="transport mono">
+    <div class="timeline"><span id="elapsed">00:00</span><input id="scrubber" type="range" min="0" max="1000" value="0"><span id="duration">00:00</span></div>
+    <div class="transport-row">
+      <div class="controls"><button id="prev" class="btn">[PREV]</button><button id="play" class="btn active">[PLAY]</button><button id="next" class="btn">[NEXT]</button><button id="shuffle" class="btn">[SHUFFLE: OFF]</button><button id="auto-next" class="btn">[AUTO-NEXT: OFF]</button><button id="loop" class="btn">[LOOP: OFF]</button></div>
+      <div id="diag" class="sec">DIAG: READY — YOUTUBE MUSIC CATALOG</div>
+      <div class="extras"><span id="engine">[ENGINE: STANDBY]</span><label class="volume">VOL<input id="volume" type="range" min="0" max="1" step="0.01" value="0.85"></label></div>
+    </div>
+  </footer>
+
+  <audio id="core-audio" preload="metadata"></audio>
+  <script src="{{ url_for('static', filename='index09.js') }}"></script>
+</body>
+</html>
