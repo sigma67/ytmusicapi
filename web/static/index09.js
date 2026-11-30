@@ -139,3 +139,41 @@ $('hide').addEventListener('click',()=>{document.body.classList.toggle('stealth'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const s=document.body.classList.toggle('stealth');$('hide').textContent=s?'[ESC // EXPAND]':'[ESC // HIDE]'}else if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();$('play').click()}});
 search('top songs');
 $('auto-next').addEventListener('click',e=>{state.autoNext=!state.autoNext;e.target.textContent=`[AUTO-NEXT: ${state.autoNext?'ON':'OFF'}]`;e.target.classList.toggle('active',state.autoNext)});
+function updateMediaSession(track, playing) {
+  if (!('mediaSession' in navigator) || !track) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title || 'Unknown Track',
+      artist: track.artist || 'YouTube Music',
+      album: 'INDEX // 09',
+      artwork: track.thumbnail ? [{ src: track.thumbnail, sizes: '512x512', type: 'image/jpeg' }] : []
+    });
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  } catch (e) {}
+}
+
+if ('mediaSession' in navigator) {
+  try {
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (ytReady && ytPlayer) ytPlayer.playVideo();
+    });
+    navigator.mediaSession.setActionHandler('pause', () => {
+      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+    });
+    navigator.mediaSession.setActionHandler('previoustrack', () => prev());
+    navigator.mediaSession.setActionHandler('nexttrack', () => next());
+    navigator.mediaSession.setActionHandler('seekto', (details) => {
+      if (ytReady && ytPlayer && details && typeof details.seekTime === 'number') {
+        ytPlayer.seekTo(details.seekTime, true);
+      }
+    });
+  } catch (e) {}
+}
+
+const _origUpdateButton = updateButton;
+updateButton = function () {
+  _origUpdateButton();
+  if (state.index >= 0 && state.items[state.index]) {
+    updateMediaSession(state.items[state.index], ytPlaying);
+  }
+};
