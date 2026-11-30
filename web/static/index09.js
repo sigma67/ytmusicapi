@@ -177,3 +177,42 @@ updateButton = function () {
     updateMediaSession(state.items[state.index], ytPlaying);
   }
 };
+(function initInAppBrowserNotice() {
+  const ua = navigator.userAgent || '';
+  const isInApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line|MicroMessenger|TikTok/i.test(ua);
+  if (!isInApp) return;
+
+  const bar = document.createElement('div');
+  bar.className = 'mono';
+  bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:#111;border-bottom:1px solid #444;color:#fff;font-size:10px;flex-shrink:0;';
+
+  const isAndroid = /Android/i.test(ua);
+  const url = window.location.href;
+  const intentUrl = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;end`;
+
+  bar.innerHTML = `
+    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+      [IN-APP BROWSER] AUDIO MAY BE BLOCKED — OPEN IN YOUR REAL BROWSER
+    </span>
+    <span style="display:flex;gap:4px;flex-shrink:0;">
+      ${isAndroid ? `<a href="${intentUrl}" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;">[OPEN BROWSER]</a>` : ''}
+      <button id="copy-app-url" class="btn">[COPY LINK]</button>
+      <button id="dismiss-iab" class="btn">[X]</button>
+    </span>
+  `;
+
+  document.body.insertBefore(bar, document.body.firstChild);
+  const copyBtn = document.getElementById('copy-app-url');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        copyBtn.textContent = '[COPIED]';
+      } catch (e) {
+        copyBtn.textContent = '[USE ⋮ MENU]';
+      }
+    });
+  }
+  const dismissBtn = document.getElementById('dismiss-iab');
+  if (dismissBtn) dismissBtn.addEventListener('click', () => bar.remove());
+})();
