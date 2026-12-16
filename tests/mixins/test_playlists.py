@@ -238,6 +238,65 @@ class TestPlaylists:
         )
         assert response3 == "STATUS_SUCCEEDED", "Playlist edit 3 failed"
 
+    DEFAULT_SORT_PLAYLIST_TRACKS = (
+        "i_Q88T1HI_w",
+        "r5MR7_INQwg",
+        "hpSrLjc5SMs",
+    )
+
+    @pytest.mark.xdist_group("playlist")
+    @pytest.mark.parametrize(
+        ("sort_order", "expected_track_ids"),
+        [
+            (PlaylistSortOrder.NEWEST_LAST, DEFAULT_SORT_PLAYLIST_TRACKS),
+            (PlaylistSortOrder.NEWEST_FIRST, DEFAULT_SORT_PLAYLIST_TRACKS[::-1]),
+            (
+                PlaylistSortOrder.TITLE,
+                [
+                    "r5MR7_INQwg",  # The Real Slim Shady
+                    "i_Q88T1HI_w",  # Together Forever
+                    "hpSrLjc5SMs",  # Wonderwall
+                ],
+            ),
+            (
+                PlaylistSortOrder.ARTIST,
+                [
+                    "r5MR7_INQwg",  # Eminem
+                    "hpSrLjc5SMs",  # Oasis
+                    "i_Q88T1HI_w",  # Rick Astley
+                ],
+            ),
+            (
+                PlaylistSortOrder.ALBUM,
+                [
+                    "hpSrLjc5SMs",  # (What's The Story) Morning Glory?
+                    "r5MR7_INQwg",  # The Marshall Mathers LP
+                    "i_Q88T1HI_w",  # Whenever You Need Somebody
+                ],
+            ),
+            (PlaylistSortOrder.MANUAL, DEFAULT_SORT_PLAYLIST_TRACKS),
+        ],
+    )
+    def test_edit_playlist_sort_order(
+        self, yt_oauth, sort_order: PlaylistSortOrder, expected_track_ids: list[str]
+    ):
+        playlist_id = create_playlist(yt_oauth, "test sort preferences", "")
+
+        try:
+            # separate requests so tracks have distinct added times (to test NEWEST_FIRST)
+            for track_id in self.DEFAULT_SORT_PLAYLIST_TRACKS:
+                response = yt_oauth.add_playlist_items(playlist_id, [track_id])
+                assert response["status"] == ResponseStatus.SUCCEEDED
+
+            response = yt_oauth.edit_playlist(playlist_id, sortOrder=sort_order)
+            assert response == ResponseStatus.SUCCEEDED
+            time.sleep(1)
+
+            playlist = yt_oauth.get_playlist(playlist_id)
+            assert [track["videoId"] for track in playlist["tracks"]] == list(expected_track_ids)
+        finally:
+            yt_oauth.delete_playlist(playlist_id)
+
     @pytest.mark.xdist_group("playlist")
     def test_edit_playlist_collaboration(self, yt_oauth, yt_brand):
         playlist_id = create_playlist(yt_oauth, "test collaboration", "", privacy_status="UNLISTED")

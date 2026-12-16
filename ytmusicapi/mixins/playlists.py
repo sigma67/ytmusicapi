@@ -391,9 +391,7 @@ class PlaylistsMixin(MixinProtocol):
             actions.append({"action": "ACTION_ADD_PLAYLIST", "addedFullListId": addPlaylistId})
 
         if sortOrder:
-            actions.append(
-                {"action": "ACTION_SET_PLAYLIST_VIDEO_ORDER", "playlistVideoOrder": sortOrder.value}
-            )
+            actions.append(sortOrder.get_action_for_request())
 
         if addToTop is not None:
             actions.append({"action": "ACTION_SET_ADD_TO_TOP", "addToTop": str(addToTop).lower()})
