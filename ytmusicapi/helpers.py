@@ -5,7 +5,7 @@ import time
 import unicodedata
 from collections.abc import Callable
 from hashlib import sha1
-from http.cookies import SimpleCookie
+from http.cookies import CookieError, SimpleCookie
 from typing import Any
 
 from requests import Response
@@ -54,15 +54,29 @@ def get_visitor_id(request_func: Callable[[str], Response]) -> dict[str, str]:
 
 def sapisid_from_cookie(raw_cookie: str) -> str:
     name = "__Secure-3PAPISID"
-    cookie = SimpleCookie()
-    cookie.load(raw_cookie.replace('"', ""))
-    if name not in cookie:
-        # Retry the target cookie in isolation, keeping semicolons inside quoted values together.
-        for match in re.finditer(r'(?:^|;)((?:[^";]|"(?:[^"\\]|\\.)*")*)', raw_cookie):
-            entry = match[1]
-            if entry.partition("=")[0].strip() == name:
-                cookie.load(entry.replace('"', ""))
-    return cookie[name].value
+    raw_cookie = raw_cookie.strip()
+    if raw_cookie.startswith('"') and raw_cookie.endswith('"'):
+        raw_cookie = raw_cookie[1:-1]
+
+    try:
+        return SimpleCookie(raw_cookie)[name].value
+    except (CookieError, KeyError):
+        pass
+
+    # Retry the target cookie in isolation, keeping semicolons inside quoted values together.
+    value = None
+    for match in re.finditer(r'(?:^|;)((?:[^";]|"(?:[^"\\]|\\.)*")*)', raw_cookie):
+        entry = match[1]
+        if entry.partition("=")[0].strip() != name:
+            continue
+        try:
+            value = SimpleCookie(entry)[name].value
+        except (CookieError, KeyError):
+            continue
+
+    if value is None:
+        raise KeyError(name)
+    return value
 
 
 # SAPISID Hash reverse engineered by
