@@ -53,9 +53,16 @@ def get_visitor_id(request_func: Callable[[str], Response]) -> dict[str, str]:
 
 
 def sapisid_from_cookie(raw_cookie: str) -> str:
+    name = "__Secure-3PAPISID"
     cookie = SimpleCookie()
     cookie.load(raw_cookie.replace('"', ""))
-    return cookie["__Secure-3PAPISID"].value
+    if name not in cookie:
+        # Retry the target cookie in isolation, keeping semicolons inside quoted values together.
+        for match in re.finditer(r'(?:^|;)((?:[^";]|"(?:[^"\\]|\\.)*")*)', raw_cookie):
+            entry = match[1]
+            if entry.partition("=")[0].strip() == name:
+                cookie.load(entry.replace('"', ""))
+    return cookie[name].value
 
 
 # SAPISID Hash reverse engineered by
