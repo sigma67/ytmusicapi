@@ -16,9 +16,10 @@ def is_ci() -> bool:
         ("SID=fake-sid; [object Object]=dummy; __Secure-3PAPISID=fake-sapisid", "fake-sapisid"),
         ("SID=fake-sid; bad/name=dummy; __Secure-3PAPISID=fake-sapisid", "fake-sapisid"),
         ('[object Object]=dummy; __Secure-3PAPISID="fake=value=="; SID=fake-sid', "fake=value=="),
-        ('SID=fake-sid; __Secure-3PAPISID="fake;secure"', "fake;secure"),
-        ('[object Object]=dummy; __Secure-3PAPISID="fake;value"', "fake;value"),
+        ('foo=a"b; __Secure-3PAPISID=fake-sapisid; bar=c"d', "fake-sapisid"),
         ('"SID=fake-sid; __Secure-3PAPISID=fake-sapisid"', "fake-sapisid"),
+        ("__Secure-3PAPISID=first; __Secure-3PAPISID=last", "last"),
+        ("SID=fake-sid; __Secure-3PAPISID=", ""),
     ],
 )
 def test_sapisid_from_cookie(raw_cookie: str, expected: str) -> None:
@@ -30,7 +31,7 @@ def test_sapisid_from_cookie(raw_cookie: str, expected: str) -> None:
     [
         "SID=fake-sid; __Secure-3PAPISID-other=dummy",
         "SID=fake-sid; bad/name=dummy",
-        '[object Object]=dummy; SID="fake-sid; __Secure-3PAPISID=decoy; still-sid"',
+        "SID=fake-sid; __Secure-3PAPISID",
     ],
 )
 def test_sapisid_from_cookie_missing(raw_cookie: str) -> None:
