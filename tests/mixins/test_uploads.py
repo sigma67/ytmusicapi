@@ -2,6 +2,7 @@ import os
 import stat
 import tempfile
 import time
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -58,18 +59,16 @@ class TestUploads:
         assert response.status_code == 409
 
     def test_upload_song_file_too_large(self, config, yt_auth):
-        orig_os_stat = os.stat
+        filepath = get_resource(config["uploads"]["file"])
+        faked = list(Path(filepath).stat())
+        faked[stat.ST_SIZE] = 4 * 10**9
 
-        def fake_stat(arg, **kwargs):
-            faked = list(orig_os_stat(arg))
-            faked[stat.ST_SIZE] = 4 * 10**9
-            return os.stat_result(faked)
-
+        # pathlib on Python 3.10 ignores a patched os.stat
         with (
-            mock.patch("os.stat", side_effect=fake_stat),
+            mock.patch("pathlib.Path.stat", return_value=os.stat_result(faked)),
             pytest.raises(YTMusicUserError, match="larger than the limit of 300MB"),
         ):
-            yt_auth.upload_song(get_resource(config["uploads"]["file"]))
+            yt_auth.upload_song(filepath)
 
     def test_upload_song_and_verify(self, config, yt_auth: YTMusic):
         """Upload a song and verify it can be retrieved after it finishes processing."""

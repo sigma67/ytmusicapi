@@ -1,0 +1,120 @@
+{
+  "contents": {
+    "tabbedSearchResultsRenderer": {
+      "tabs": [
+        {
+          "tabRenderer": {
+            "content": {
+              "sectionListRenderer": {
+                "contents": [
+                  {
+                    "musicCardShelfRenderer": {
+                      "thumbnail": {
+                        "musicThumbnailRenderer": {
+                          "thumbnail": {
+                            "thumbnails": [
+                              {
+                                "url": "https://i.ytimg.com/vi/t5H_CewqpKA/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3ljDGVoNC4_jIv6U_f-iQnIU2BKMQ",
+                                "width": 400,
+                                "height": 225
+                              }
+                            ]
+                          },
+                          "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                          "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT"
+                        }
+                      },
+                      "title": {
+                        "runs": [
+                          {
+                            "text": "Fuel",
+                            "navigationEndpoint": {
+                              "watchEndpoint": {
+                                "videoId": "t5H_CewqpKA",
+                                "watchEndpointMusicSupportedConfigs": {
+                                  "watchEndpointMusicConfig": {
+                                    "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "subtitle": {
+                        "runs": [
+                          {
+                            "text": "Video"
+                          },
+                          {
+                            "text": " • "
+                          },
+                          {
+                            "text": "Eminem",
+                            "navigationEndpoint": {
+                              "browseEndpoint": {
+                                "browseId": "UCedvOgsKFzcK3hA5taf3KoQ",
+                                "browseEndpointContextSupportedConfigs": {
+                                  "browseEndpointContextMusicConfig": {
+                                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "text": " & "
+                          },
+                          {
+                            "text": "JID",
+                            "navigationEndpoint": {
+                              "browseEndpoint": {
+                                "browseId": "UCRlGNubLJBgW9VRCuiUnuYw",
+                                "browseEndpointContextSupportedConfigs": {
+                                  "browseEndpointContextMusicConfig": {
+                                    "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "text": " • "
+                          },
+                          {
+                            "text": "17M views"
+                          },
+                          {
+                            "text": " • "
+                          },
+                          {
+                            "text": "3:34"
+                          }
+                        ],
+                        "accessibility": {
+                          "accessibilityData": {
+                            "label": "Video • Eminem & JID • 17 million views • 3 minutes, 34 seconds"
+                          }
+                        }
+                      },
+                      "onTap": {
+                        "watchEndpoint": {
+                          "videoId": "t5H_CewqpKA",
+                          "watchEndpointMusicSupportedConfigs": {
+                            "watchEndpointMusicConfig": {
+                              "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
