@@ -5,7 +5,6 @@ import time
 import unicodedata
 from collections.abc import Callable
 from hashlib import sha1
-from http.cookies import SimpleCookie
 from typing import Any
 
 from requests import Response
@@ -53,9 +52,17 @@ def get_visitor_id(request_func: Callable[[str], Response]) -> dict[str, str]:
 
 
 def sapisid_from_cookie(raw_cookie: str) -> str:
-    cookie = SimpleCookie()
-    cookie.load(raw_cookie.replace('"', ""))
-    return cookie["__Secure-3PAPISID"].value
+    name = "__Secure-3PAPISID"
+    # Parse each entry independently so a malformed cookie cannot hide later entries.
+    value = None
+    for entry in raw_cookie.replace('"', "").split(";"):
+        key, separator, entry_value = entry.partition("=")
+        if separator and key.strip() == name:
+            value = entry_value.strip()
+
+    if value is None:
+        raise KeyError(name)
+    return value
 
 
 # SAPISID Hash reverse engineered by
