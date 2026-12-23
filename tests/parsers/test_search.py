@@ -1,4 +1,6 @@
-from ytmusicapi.parsers.search import parse_search_result
+import pytest
+
+from ytmusicapi.parsers.search import parse_search_result, parse_search_suggestions
 
 
 def _flex_result(**extra: str) -> dict:
@@ -46,3 +48,57 @@ class TestParseSearchResultIsAvailable:
         )
         assert parsed["isAvailable"] is False
         assert parsed["videoId"] is None
+
+
+def _suggestion(renderer: str, text: str, **extra: dict) -> dict:
+    return {
+        renderer: {
+            "suggestion": {"runs": [{"text": text}]},
+            "navigationEndpoint": {"searchEndpoint": {"query": text}},
+            **extra,
+        }
+    }
+
+
+SUGGESTIONS = [
+    _suggestion(
+        "historySuggestionRenderer",
+        "faded",
+        serviceEndpoint={"feedbackEndpoint": {"feedbackToken": "token"}},
+    ),
+    _suggestion("searchSuggestionRenderer", "faded remix"),
+]
+SEARCH_RESULT = {"musicResponsiveListItemRenderer": _flex_result()}
+
+
+class TestParseSearchSuggestions:
+    @pytest.mark.parametrize(
+        "contents",
+        [
+            [
+                {"searchSuggestionsSectionRenderer": {"contents": SUGGESTIONS}},
+                {"searchSuggestionsSectionRenderer": {"contents": [SEARCH_RESULT]}},
+            ],
+            [
+                {
+                    "sectionListRenderer": {
+                        "contents": [{"musicShelfRenderer": {"contents": [*SUGGESTIONS, SEARCH_RESULT]}}]
+                    }
+                }
+            ],
+        ],
+        ids=["suggestions_section", "music_shelf"],
+    )
+    def test_layouts(self, contents):
+        response = {"contents": contents}
+        assert parse_search_suggestions(response, detailed_runs=False) == ["faded", "faded remix"]
+        detailed = parse_search_suggestions(response, detailed_runs=True)
+        assert [item["fromHistory"] for item in detailed] == [True, False]
+        assert [item["feedbackToken"] for item in detailed] == ["token", None]
+
+    @pytest.mark.parametrize(
+        "response",
+        [{}, {"contents": []}, {"contents": [{"searchSuggestionsSectionRenderer": {"contents": []}}]}],
+    )
+    def test_no_suggestions(self, response):
+        assert parse_search_suggestions(response, detailed_runs=True) == []
