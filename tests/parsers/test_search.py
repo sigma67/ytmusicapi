@@ -1,4 +1,11 @@
-from ytmusicapi.parsers.search import parse_search_result
+import pytest
+
+from tests.parsers.data import (
+    SEARCH_SUGGESTIONS_EMPTY_SECTION,
+    SEARCH_SUGGESTIONS_SECTION,
+    SEARCH_SUGGESTIONS_SHELF,
+)
+from ytmusicapi.parsers.search import parse_search_result, parse_search_suggestions
 
 
 def _flex_result(**extra: str) -> dict:
@@ -46,3 +53,24 @@ class TestParseSearchResultIsAvailable:
         )
         assert parsed["isAvailable"] is False
         assert parsed["videoId"] is None
+
+
+class TestParseSearchSuggestions:
+    @pytest.mark.parametrize(
+        "response",
+        [SEARCH_SUGGESTIONS_SECTION, SEARCH_SUGGESTIONS_SHELF],
+        ids=["suggestions_section", "music_shelf"],
+    )
+    def test_layouts(self, response):
+        assert parse_search_suggestions(response, detailed_runs=False) == ["faded", "faded remix"]
+        detailed = parse_search_suggestions(response, detailed_runs=True)
+        assert [item["fromHistory"] for item in detailed] == [True, False]
+        assert [item["feedbackToken"] for item in detailed] == ["token", None]
+
+    @pytest.mark.parametrize(
+        "response",
+        [{}, {"contents": []}, SEARCH_SUGGESTIONS_EMPTY_SECTION],
+        ids=["no_contents", "empty_contents", "empty_section"],
+    )
+    def test_no_suggestions(self, response):
+        assert parse_search_suggestions(response, detailed_runs=True) == []
