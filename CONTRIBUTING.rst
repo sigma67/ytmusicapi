@@ -55,7 +55,7 @@ In order to decrypt the request, the following will need to be done
     to_save = sys.argv[2]
 
     with open(fname, encoding='utf8') as f:
-    request: dict = json.load(f)
+        request: dict = json.load(f)
 
 
     request_body = request["log"]["entries"][0]["request"]["postData"]["text"]
@@ -66,4 +66,4 @@ In order to decrypt the request, the following will need to be done
 
     decompressed = gzip.decompress(raw)
     with open(to_save, "w") as f:
-    json.dump(json.loads(decompressed.decode("utf-8")), f, indent=2, ensure_ascii=False)
+        json.dump(json.loads(decompressed.decode("utf-8")), f, indent=2, ensure_ascii=False)
