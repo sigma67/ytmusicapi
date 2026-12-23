@@ -78,6 +78,7 @@ class TestSearch:
 
     def test_search_filters(self, yt_auth):
         query = "hip hop playlist"
+        podcast_query = "hip hop"
         results = yt_auth.search(query, filter="songs")
         assert len(results) > 10
         assert all(item["views"] != "" for item in results)
@@ -110,7 +111,7 @@ class TestSearch:
         results = yt_auth.search("some user", filter="profiles")
         assert len(results) > 10
         assert all(item["resultType"] == "profile" for item in results)
-        results = yt_auth.search("hip hop", filter="podcasts")
+        results = yt_auth.search(podcast_query, filter="podcasts")
         assert len(results) > 5
         assert all(item["resultType"] == "podcast" for item in results)
         results = yt_auth.search(query, filter="episodes")

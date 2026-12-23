@@ -1,5 +1,10 @@
 import pytest
 
+from tests.parsers.data import (
+    SEARCH_SUGGESTIONS_EMPTY_SECTION,
+    SEARCH_SUGGESTIONS_SECTION,
+    SEARCH_SUGGESTIONS_SHELF,
+)
 from ytmusicapi.parsers.search import parse_search_result, parse_search_suggestions
 
 
@@ -50,47 +55,13 @@ class TestParseSearchResultIsAvailable:
         assert parsed["videoId"] is None
 
 
-def _suggestion(renderer: str, text: str, **extra: dict) -> dict:
-    return {
-        renderer: {
-            "suggestion": {"runs": [{"text": text}]},
-            "navigationEndpoint": {"searchEndpoint": {"query": text}},
-            **extra,
-        }
-    }
-
-
-SUGGESTIONS = [
-    _suggestion(
-        "historySuggestionRenderer",
-        "faded",
-        serviceEndpoint={"feedbackEndpoint": {"feedbackToken": "token"}},
-    ),
-    _suggestion("searchSuggestionRenderer", "faded remix"),
-]
-SEARCH_RESULT = {"musicResponsiveListItemRenderer": _flex_result()}
-
-
 class TestParseSearchSuggestions:
     @pytest.mark.parametrize(
-        "contents",
-        [
-            [
-                {"searchSuggestionsSectionRenderer": {"contents": SUGGESTIONS}},
-                {"searchSuggestionsSectionRenderer": {"contents": [SEARCH_RESULT]}},
-            ],
-            [
-                {
-                    "sectionListRenderer": {
-                        "contents": [{"musicShelfRenderer": {"contents": [*SUGGESTIONS, SEARCH_RESULT]}}]
-                    }
-                }
-            ],
-        ],
+        "response",
+        [SEARCH_SUGGESTIONS_SECTION, SEARCH_SUGGESTIONS_SHELF],
         ids=["suggestions_section", "music_shelf"],
     )
-    def test_layouts(self, contents):
-        response = {"contents": contents}
+    def test_layouts(self, response):
         assert parse_search_suggestions(response, detailed_runs=False) == ["faded", "faded remix"]
         detailed = parse_search_suggestions(response, detailed_runs=True)
         assert [item["fromHistory"] for item in detailed] == [True, False]
@@ -98,7 +69,8 @@ class TestParseSearchSuggestions:
 
     @pytest.mark.parametrize(
         "response",
-        [{}, {"contents": []}, {"contents": [{"searchSuggestionsSectionRenderer": {"contents": []}}]}],
+        [{}, {"contents": []}, SEARCH_SUGGESTIONS_EMPTY_SECTION],
+        ids=["no_contents", "empty_contents", "empty_section"],
     )
     def test_no_suggestions(self, response):
         assert parse_search_suggestions(response, detailed_runs=True) == []
