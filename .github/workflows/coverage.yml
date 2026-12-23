@@ -36,12 +36,11 @@ jobs:
         # Safe here because the 'coverage' environment gate requires maintainer approval
         # before this job runs and secrets are exposed (see environment: field above).
         allow-unsafe-pr-checkout: true
-    - name: Setup Python
-      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
-      with:
-        python-version: "3.10"
     - name: Setup PDM
       uses: pdm-project/setup-pdm@544d7237314ee09c256785bd360f6b30add38b37  # v4.6
+      with:
+        # Without this input the action installs the newest Python matching requires-python.
+        python-version: "3.10"
     - name: Write OAuth credentials
       env:
         OAUTH_JSON: ${{ secrets.OAUTH_JSON }}
