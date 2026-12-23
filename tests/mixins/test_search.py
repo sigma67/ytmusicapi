@@ -78,6 +78,7 @@ class TestSearch:
 
     def test_search_filters(self, yt_auth):
         query = "hip hop playlist"
+        podcast_query = "hip hop"
         results = yt_auth.search(query, filter="songs")
         assert len(results) > 10
         assert all(item["views"] != "" for item in results)
@@ -110,7 +111,7 @@ class TestSearch:
         results = yt_auth.search("some user", filter="profiles")
         assert len(results) > 10
         assert all(item["resultType"] == "profile" for item in results)
-        results = yt_auth.search(query, filter="podcasts")
+        results = yt_auth.search(podcast_query, filter="podcasts")
         assert len(results) > 5
         assert all(item["resultType"] == "podcast" for item in results)
         results = yt_auth.search(query, filter="episodes")
@@ -122,7 +123,10 @@ class TestSearch:
         assert all(item["itemCount"] is None for item in results)
 
         results = yt.search(query="Best Phonk music", filter="featured_playlists")
-        assert all((item["itemCount"] is not None and isinstance(item["itemCount"], int)) for item in results)
+        # chart playlists are also featured, but YTM doesn't show an item count for them
+        playlists = [item for item in results if item["author"] == "YouTube Music"]
+        assert len(playlists) > 5
+        assert all(isinstance(item["itemCount"], int) for item in playlists)
 
     def test_search_episode_category(self, yt_auth):
         """Test resultType detection for episodes by searching for a podcast without a filter."""

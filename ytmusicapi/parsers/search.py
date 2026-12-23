@@ -305,13 +305,16 @@ def _get_param2(filter: str) -> str:
 
 
 def parse_search_suggestions(results: JsonDict, detailed_runs: bool) -> list[str] | JsonList:
-    if not results.get("contents", [{}])[0].get("searchSuggestionsSectionRenderer", {}).get("contents", []):
-        return []
-
-    raw_suggestions = results["contents"][0]["searchSuggestionsSectionRenderer"]["contents"]
+    section = nav(results, CONTENT, True) or {}
+    # some accounts receive a single shelf that mixes suggestions with search results
+    raw_suggestions = (
+        nav(section, ["searchSuggestionsSectionRenderer", "contents"], True)
+        or nav(section, [*SECTION_LIST_ITEM, *MUSIC_SHELF, "contents"], True)
+        or []
+    )
     suggestions = []
 
-    for index, raw_suggestion in enumerate(raw_suggestions):
+    for raw_suggestion in raw_suggestions:
         feedback_token = None
         if "historySuggestionRenderer" in raw_suggestion:
             suggestion_content = raw_suggestion["historySuggestionRenderer"]
@@ -319,8 +322,10 @@ def parse_search_suggestions(results: JsonDict, detailed_runs: bool) -> list[str
             feedback_token = nav(
                 suggestion_content, ["serviceEndpoint", "feedbackEndpoint", "feedbackToken"], True
             )
-        else:
+        elif "searchSuggestionRenderer" in raw_suggestion:
             suggestion_content = raw_suggestion["searchSuggestionRenderer"]
+        else:
+            continue
 
         text = suggestion_content["navigationEndpoint"]["searchEndpoint"]["query"]
         runs = suggestion_content["suggestion"]["runs"]
