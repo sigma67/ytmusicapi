@@ -1,5 +1,7 @@
+import json
 import time
 from typing import Any
+from unittest import mock
 
 import pytest
 
@@ -155,8 +157,14 @@ class TestSearch:
             "name": "Stanford GSB Podcasts",
         }
 
-    def test_search_top_result_video(self, yt):
-        results = yt.search("Fuel Eminem")
+    def test_search_top_result_video(self, yt, data_path):
+        # saved response, as YTM ranks either the song or the video first for this query
+        with open(data_path / "2026_12_search_top_result_video.json", encoding="utf8") as f:
+            mock_response = json.load(f)
+
+        with mock.patch("ytmusicapi.YTMusic._send_request", return_value=mock_response):
+            results = yt.search("Fuel Eminem")
+
         assert results[0]["category"] == "Top result"
         assert results[0]["resultType"] == "video"
         assert results[0]["videoId"] == "t5H_CewqpKA"
