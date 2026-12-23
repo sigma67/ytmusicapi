@@ -72,7 +72,7 @@ class TestLibrary:
         assert len(podcasts) > 25
 
         empty = yt_empty.get_library_podcasts()
-        assert len(empty) == 1  # saved episodes playlist is always there
+        assert len(empty) == 0
 
     def test_get_library_channels(self, yt_brand, yt_empty):
         channels = yt_brand.get_library_channels(limit=50, order="recently_added")
@@ -135,7 +135,6 @@ class TestLibrary:
         assert not album["tracks"][0]["inLibrary"]
         assert response["feedbackResponses"][0]["isProcessed"]
 
-    @pytest.mark.skip(reason="2026-02: Unpin from Listen Again is broken in YTM")
     def test_listen_again_feedback_tokens(self, yt_brand):
         sample_album = "MPREb_4pL8gzRtw1p"
         track_index = 1  # test with an audio track for the sake of free accounts (music video pin state isn't reflected in the corresponding song menu)

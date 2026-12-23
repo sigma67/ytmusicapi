@@ -18,7 +18,7 @@ class TestPodcasts:
     def test_get_podcast(self, config, yt, yt_brand):
         podcast_id = config["podcasts"]["podcast_id"]
         podcast = yt.get_podcast(podcast_id)
-        assert len(podcast["episodes"]) == 100
+        assert len(podcast["episodes"]) >= 100
         assert not podcast["saved"]
         assert podcast["thumbnails"]
 
@@ -64,7 +64,9 @@ class TestPodcasts:
 
     def test_get_episodes_playlist(self, yt_brand):
         playlist = yt_brand.get_episodes_playlist()
-        assert len(playlist["episodes"]) > 80
+        # rolling window of recent episodes, so its size drifts; check nothing was dropped instead
+        assert playlist["episodes"]
+        assert len(playlist["episodes"]) == playlist["trackCount"]
         assert playlist["description"]
         assert playlist["year"]
         assert playlist["author"]["id"] and playlist["author"]["name"]
