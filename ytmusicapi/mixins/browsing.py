@@ -1,5 +1,6 @@
 import re
 import warnings
+from collections.abc import Mapping
 from typing import Any, Literal, overload
 
 from ytmusicapi.continuations import (
@@ -7,6 +8,7 @@ from ytmusicapi.continuations import (
     get_reloadable_continuation_params,
 )
 from ytmusicapi.helpers import YTM_DOMAIN, parse_description_runs, sum_total_duration
+from ytmusicapi.models.browsing import SongCredits, TasteProfileArtist
 from ytmusicapi.models.lyrics import LyricLine, Lyrics, TimedLyrics
 from ytmusicapi.parsers.albums import parse_album_header_2024
 from ytmusicapi.parsers.browsing import (
@@ -624,14 +626,15 @@ class BrowsingMixin(MixinProtocol):
 
         return album
 
-    def get_song_credits(self, browseId: str) -> JsonDict:
+    def get_song_credits(self, browseId: str) -> SongCredits:
         """
         Get credits for a song. Top-level entries are limited to ``performed_by``,
         ``written_by``, ``produced_by`` and ``music_metadata_provided_by``.
         If YouTube returns additional data, it will be returned in ``other_sections``.
 
         :param browseId: browseId for the credits of a song, for example returned as ``creditsBrowseId`` in the tracks of :py:func:`get_album`
-        :return: Dictionary with credit sections.
+        :return: Credit sections, see :py:class:`ytmusicapi.models.browsing.SongCredits`.
+            Sections the song does not have are ``None``.
 
         Example::
 
@@ -699,7 +702,7 @@ class BrowsingMixin(MixinProtocol):
             else:  # pragma: no cover
                 credits["other_sections"].append(section_data)
 
-        return credits
+        return SongCredits.model_validate(credits)
 
     def get_song(self, videoId: str, signatureTimestamp: int | None = None) -> JsonDict:
         """
@@ -1098,13 +1101,14 @@ class BrowsingMixin(MixinProtocol):
 
         return int(match.group(1))
 
-    def get_tasteprofile(self) -> JsonDict:
+    def get_tasteprofile(self) -> dict[str, TasteProfileArtist]:
         """
         Fetches suggested artists from taste profile (music.youtube.com/tasteprofile). Must be authenticated.
         Tasteprofile allows users to pick artists to update their recommendations.
         Only returns a list of suggested artists, not the actual list of selected entries
 
-        :return: Dictionary with artist and their selection & impression value
+        :return: Dictionary with artist and their selection & impression value,
+            see :py:class:`ytmusicapi.models.browsing.TasteProfileArtist`
 
         Example::
 
@@ -1120,17 +1124,19 @@ class BrowsingMixin(MixinProtocol):
         response = self._send_request("browse", {"browseId": "FEmusic_tastebuilder"})
         profiles = nav(response, TASTE_PROFILE_ITEMS)
 
-        taste_profiles = {}
+        taste_profiles: dict[str, TasteProfileArtist] = {}
         for itemList in profiles:
             for item in itemList["tastebuilderItemListRenderer"]["contents"]:
                 artist = nav(item["tastebuilderItemRenderer"], TASTE_PROFILE_ARTIST)[0]["text"]
-                taste_profiles[artist] = {
-                    "selectionValue": item["tastebuilderItemRenderer"]["selectionFormValue"],
-                    "impressionValue": item["tastebuilderItemRenderer"]["impressionFormValue"],
-                }
+                taste_profiles[artist] = TasteProfileArtist(
+                    selectionValue=item["tastebuilderItemRenderer"]["selectionFormValue"],
+                    impressionValue=item["tastebuilderItemRenderer"]["impressionFormValue"],
+                )
         return taste_profiles
 
-    def set_tasteprofile(self, artists: list[str], taste_profile: JsonDict | None = None) -> None:
+    def set_tasteprofile(
+        self, artists: list[str], taste_profile: Mapping[str, TasteProfileArtist | JsonDict] | None = None
+    ) -> None:
         """
         Favorites artists to see more recommendations from the artist.
         Use :py:func:`get_tasteprofile` to see which artists are available to be recommended
