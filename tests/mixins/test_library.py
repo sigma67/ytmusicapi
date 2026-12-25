@@ -3,6 +3,7 @@ from urllib.parse import urlparse
 
 import pytest
 
+from tests.polling import poll_until
 from ytmusicapi.exceptions import YTMusicUserError
 
 
@@ -125,15 +126,18 @@ class TestLibrary:
             yt_auth.rate_song(sample_video, "notexist")
 
     def test_edit_song_library_status(self, yt_brand, sample_album):
-        album = yt_brand.get_album(sample_album)
-        response = yt_brand.edit_song_library_status(album["tracks"][0]["feedbackTokens"]["add"])
-        album = yt_brand.get_album(sample_album)
-        assert album["tracks"][0]["inLibrary"]
+        def get_track():
+            return yt_brand.get_album(sample_album)["tracks"][0]
+
+        response = yt_brand.edit_song_library_status(get_track()["feedbackTokens"]["add"])
         assert response["feedbackResponses"][0]["isProcessed"]
-        response = yt_brand.edit_song_library_status(album["tracks"][0]["feedbackTokens"]["remove"])
-        album = yt_brand.get_album(sample_album)
-        assert not album["tracks"][0]["inLibrary"]
+        track = poll_until(get_track, lambda track: track["inLibrary"])
+        assert track["inLibrary"]
+
+        response = yt_brand.edit_song_library_status(track["feedbackTokens"]["remove"])
         assert response["feedbackResponses"][0]["isProcessed"]
+        track = poll_until(get_track, lambda track: not track["inLibrary"])
+        assert not track["inLibrary"]
 
     def test_listen_again_feedback_tokens(self, yt_brand):
         sample_album = "MPREb_4pL8gzRtw1p"

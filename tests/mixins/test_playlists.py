@@ -6,6 +6,7 @@ from unittest import mock
 
 import pytest
 
+from tests.polling import poll_until
 from ytmusicapi import YTMusic
 from ytmusicapi.constants import SUPPORTED_LANGUAGES
 from ytmusicapi.enums import ResponseStatus
@@ -290,10 +291,12 @@ class TestPlaylists:
 
             response = yt_oauth.edit_playlist(playlist_id, sortOrder=sort_order)
             assert response == ResponseStatus.SUCCEEDED
-            time.sleep(1)
 
-            playlist = yt_oauth.get_playlist(playlist_id)
-            assert [track["videoId"] for track in playlist["tracks"]] == list(expected_track_ids)
+            track_ids = poll_until(
+                lambda: [track["videoId"] for track in yt_oauth.get_playlist(playlist_id)["tracks"]],
+                lambda track_ids: track_ids == list(expected_track_ids),
+            )
+            assert track_ids == list(expected_track_ids)
         finally:
             yt_oauth.delete_playlist(playlist_id)
 
