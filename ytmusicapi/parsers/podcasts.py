@@ -1,67 +1,10 @@
-from dataclasses import dataclass
-from typing import Any
-
-from ytmusicapi.type_alias import JsonDict, JsonList
+from ytmusicapi.models.podcasts import Description, DescriptionElement, Link, Timestamp  # noqa: F401
+from ytmusicapi.type_alias import JsonDict
 
 from .songs import *
 
 PROGRESS_RENDERER = ["musicPlaybackProgressRenderer"]
 DURATION_TEXT = ["durationText", "runs", 1, "text"]
-
-
-@dataclass
-class DescriptionElement:
-    text: str
-
-    def __str__(self) -> str:
-        return self.text
-
-
-@dataclass
-class Link(DescriptionElement):
-    url: str
-
-
-@dataclass
-class Timestamp(DescriptionElement):
-    seconds: int | None
-
-
-@dataclass
-class Description(list[DescriptionElement]):
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(args[0])
-
-    @property
-    def text(self) -> str:
-        return "".join(str(element) for element in self)
-
-    @classmethod
-    def from_runs(cls, description_runs: JsonList) -> "Description":
-        """parse the description runs into a usable format
-
-        :param description_runs: the original description runs
-
-        :return: List of text (str), timestamp (int) and link values (Link object)
-        """
-        elements: list[DescriptionElement] = []
-        for run in description_runs:
-            navigationEndpoint = nav(run, ["navigationEndpoint"], True)
-            if navigationEndpoint:
-                element = DescriptionElement("")
-                if "urlEndpoint" in navigationEndpoint:
-                    element = Link(text=run["text"], url=navigationEndpoint["urlEndpoint"]["url"])
-                elif "watchEndpoint" in navigationEndpoint:
-                    element = Timestamp(
-                        text=run["text"],
-                        seconds=nav(navigationEndpoint, ["watchEndpoint", "startTimeSeconds"], True),
-                    )
-            else:
-                element = DescriptionElement(text=nav(run, ["text"], True))  # type: ignore
-
-            elements.append(element)
-
-        return cls(elements)
 
 
 def parse_base_header(header: JsonDict) -> JsonDict:
