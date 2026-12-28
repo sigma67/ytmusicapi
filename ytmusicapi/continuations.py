@@ -22,6 +22,9 @@ CONTINUATION_ITEMS = ["onResponseReceivedActions", 0, "appendContinuationItemsAc
 
 
 def get_continuation_token(results: JsonList) -> str | None:
+    if not results:
+        # An empty shelf (e.g. an empty playlist) has no continuation.
+        return None
     last_result = results[-1]
 
     if token := nav(last_result, CONTINUATION_TOKEN, True):
