@@ -634,7 +634,8 @@ class BrowsingMixin(MixinProtocol):
 
         :param browseId: browseId for the credits of a song, for example returned as ``creditsBrowseId`` in the tracks of :py:func:`get_album`
         :return: Credit sections, see :py:class:`ytmusicapi.models.browsing.SongCredits`.
-            Sections the song does not have are ``None``.
+            Sections the song does not have are ``None``, so check
+            ``credits.performed_by is not None`` rather than ``"performed_by" in credits``.
 
         Example::
 

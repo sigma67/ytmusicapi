@@ -40,3 +40,35 @@ def test_taste_profile_artist_dict_access():
     artist = TasteProfileArtist(selectionValue="s", impressionValue="i")
     assert artist["selectionValue"] == "s"
     assert artist == {"selectionValue": "s", "impressionValue": "i"}
+
+
+def test_get_and_set_tasteprofile():
+    yt = YTMusic()
+    item = {
+        "tastebuilderItemRenderer": {
+            "title": {"runs": [{"text": "Drake"}]},
+            "selectionFormValue": "selection",
+            "impressionFormValue": "impression",
+        }
+    }
+    response = {
+        "contents": {
+            "tastebuilderRenderer": {"contents": [{"tastebuilderItemListRenderer": {"contents": [item]}}]}
+        }
+    }
+    with (
+        mock.patch.object(yt, "_check_auth"),
+        mock.patch.object(yt, "_send_request", return_value=response) as send_request,
+    ):
+        profile = yt.get_tasteprofile()
+        yt.set_tasteprofile(["Drake"], profile)
+
+    assert isinstance(profile["Drake"], TasteProfileArtist)
+    assert profile == {"Drake": {"selectionValue": "selection", "impressionValue": "impression"}}
+    send_request.assert_called_with(
+        "browse",
+        {
+            "browseId": "FEmusic_home",
+            "formData": {"impressionValues": ["impression"], "selectedValues": ["selection"]},
+        },
+    )
