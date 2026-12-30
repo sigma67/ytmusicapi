@@ -74,3 +74,28 @@ class TestParseSearchSuggestions:
     )
     def test_no_suggestions(self, response):
         assert parse_search_suggestions(response, detailed_runs=True) == []
+
+
+class TestParseSearchResultPlaylistItemCount:
+    def _playlist_result(self, runs: list[dict]) -> dict:
+        return {
+            "flexColumns": [
+                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "My Playlist"}]}}},
+                {"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": runs}}},
+            ],
+        }
+
+    def test_thousands_separator(self):
+        # playlists with 1000+ songs are served as e.g. "1,001 songs";
+        # itemCount must still be an int, like for "101 songs"
+        parsed = parse_search_result(self._playlist_result([{"text": "1,001 songs"}]), "playlist", "Playlists")
+        assert parsed["itemCount"] == 1001
+
+    def test_thousands_separator_with_author(self):
+        parsed = parse_search_result(
+            self._playlist_result([{"text": "Some Author"}, {"text": " • "}, {"text": "2,345 songs"}]),
+            "playlist",
+            "Playlists",
+        )
+        assert parsed["itemCount"] == 2345
+        assert parsed["author"] == "Some Author"
