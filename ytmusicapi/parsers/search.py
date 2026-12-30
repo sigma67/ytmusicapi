@@ -133,8 +133,10 @@ def parse_search_result(data: JsonDict, result_type: str | None, category: str |
         search_result["itemCount"] = (
             item_info_text[0] if len(item_info_text) >= 2 and item_info_text[1] == "songs" else None
         )
-        if search_result["itemCount"] and search_result["itemCount"].isnumeric():
-            search_result["itemCount"] = to_int(search_result["itemCount"])
+        item_count = search_result["itemCount"]
+        # counts of 1000+ songs carry a thousands separator ("1,001 songs")
+        if item_count and all(part.isdigit() for part in item_count.split(",")):
+            search_result["itemCount"] = to_int(item_count)
         search_result["author"] = None if not has_author else get_item_text(data, 1, default_offset)
 
     elif result_type == "station":
